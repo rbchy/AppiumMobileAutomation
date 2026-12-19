@@ -1,0 +1,8 @@
+{
+  "name": "AppiumMobileAutomation",
+  "tests": 30,
+  "result": "22 device + 8 unit · emulator",
+  "passed": 30,
+  "skipped": 0,
+  "counted_from": "JUnit reports of the latest green CI run on the default branch"
+}
