@@ -29,6 +29,15 @@ jobs:
       - name: Test summary
         if: always()
         run: for f in target/surefire-reports/*.txt; do [ -f "$f" ] && cat "$f"; done
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-unit-${{ strategy.job-index }}
+          path: |
+            **/target/surefire-reports/*.xml
+            **/target/failsafe-reports/*.xml
+          if-no-files-found: ignore
 
   android:
     name: Appium tests on Android 13 emulator
@@ -130,3 +139,22 @@ jobs:
             target/surefire-reports
             appium.log
           if-no-files-found: ignore
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-android-${{ strategy.job-index }}
+          path: |
+            **/target/surefire-reports/*.xml
+            **/target/failsafe-reports/*.xml
+          if-no-files-found: ignore
+
+  # Counts the tests above from their JUnit reports and publishes portfolio-stats.json, which keeps the
+  # portfolio (rbchy.github.io/rbchy, the resume, github.com/rbchy) up to date. Never turns CI red.
+  portfolio-stats:
+    needs: [unit, android]
+    permissions:
+      contents: write
+    uses: rbchy/rbchy/.github/workflows/portfolio-stats.yml@main
+    with:
+      result: "{count:junit-android} device + {count:junit-unit} unit · emulator"
